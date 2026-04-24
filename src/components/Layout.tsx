@@ -1,12 +1,13 @@
-import { Link, Outlet } from 'react-router-dom';
-import React, { useState } from 'react';
-import { Menu, X, Phone, Mail, MapPin, PhoneCall, Loader2 } from 'lucide-react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { Menu, X, Phone, Mail, MapPin, PhoneCall, Loader2, ChevronDown } from 'lucide-react';
 import { Button } from './ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from './ui/dialog';
 import { Label } from './ui/label';
 import { Input } from './ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import ProjectMatchAudit from './ProjectMatchAudit';
+import SocialMediaLinks from './SocialMediaLinks';
 
 export default function Layout() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -14,6 +15,25 @@ export default function Layout() {
   const [isCallbackSubmitting, setIsCallbackSubmitting] = useState(false);
   const [isCallbackSuccess, setIsCallbackSuccess] = useState(false);
   const [isCallbackOpen, setIsCallbackOpen] = useState(false);
+  const [isServicesDesktopOpen, setIsServicesDesktopOpen] = useState(false);
+
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const location = useLocation();
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsServicesDesktopOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    setIsServicesDesktopOpen(false);
+    setIsMobileMenuOpen(false);
+  }, [location.pathname]);
 
   const handleCallbackSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,13 +72,7 @@ export default function Layout() {
             {/* Logo */}
             <div className="flex-shrink-0 flex items-center">
               <Link to="/" className="flex items-center gap-2">
-                <div className="w-10 h-10 bg-deep-purple rounded flex items-center justify-center text-white font-bold text-xl">
-                  K
-                </div>
-                <div className="flex flex-col">
-                  <span className="font-bold text-xl leading-none text-industrial-black tracking-tight">Kgwadikholo</span>
-                  <span className="text-[10px] uppercase tracking-widest text-deep-purple font-semibold">Trading Enterprise</span>
-                </div>
+                <img src="/logo.png" alt="Kgwadikholo Trading Enterprise Logo" className="h-14 w-auto object-contain" />
               </Link>
             </div>
 
@@ -67,21 +81,36 @@ export default function Layout() {
               <Link to="/" className="text-sm font-semibold text-industrial-black hover:text-power-red transition-colors">Home</Link>
               <Link to="/about" className="text-sm font-semibold text-industrial-black hover:text-power-red transition-colors">About Us</Link>
               
-              {/* Services Dropdown (Simple hover for now, can enhance later) */}
-              <div className="relative group">
-                <button className="text-sm font-semibold text-industrial-black hover:text-power-red transition-colors flex items-center gap-1">
+              {/* Click-based Mega Menu */}
+              <div className="relative" ref={dropdownRef}>
+                <button 
+                  onClick={() => setIsServicesDesktopOpen(!isServicesDesktopOpen)}
+                  className={`text-sm font-semibold flex items-center gap-1 transition-colors ${isServicesDesktopOpen ? 'text-power-red' : 'text-industrial-black hover:text-power-red'}`}
+                  aria-expanded={isServicesDesktopOpen}
+                >
                   Services
+                  <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isServicesDesktopOpen ? 'rotate-180' : ''}`} />
                 </button>
-                <div className="absolute left-0 mt-2 w-56 bg-white border border-gray-100 shadow-lg rounded-md opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 py-2">
-                  {services.map((service) => (
-                    <Link
-                      key={service.id}
-                      to={`/services/${service.id}`}
-                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-power-red"
-                    >
-                      {service.name}
-                    </Link>
-                  ))}
+                
+                <div className={`absolute left-1/2 -translate-x-1/2 mt-6 w-[600px] bg-white border border-gray-100 shadow-2xl rounded-xl z-50 overflow-hidden transform origin-top transition-all duration-200 ${isServicesDesktopOpen ? 'opacity-100 translate-y-0 visible shadow-power-red/5' : 'opacity-0 -translate-y-2 invisible'}`}>
+                  <div className="p-6">
+                    <div className="mb-4 pb-2 border-b border-gray-100 flex items-center justify-between">
+                      <span className="font-bold text-deep-purple uppercase tracking-wider text-xs">Our Divisions</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-6 gap-y-2">
+                      {services.map((service) => (
+                        <Link
+                          key={service.id}
+                          to={`/services/${service.id}`}
+                          className="group flex flex-col p-3 rounded-lg hover:bg-gray-50 transition-colors"
+                          onClick={() => setIsServicesDesktopOpen(false)}
+                        >
+                          <span className="font-bold text-industrial-black group-hover:text-power-red text-sm mb-1">{service.name}</span>
+                          <span className="text-[10px] text-gray-500 line-clamp-1 uppercase tracking-wider">Learn more &rarr;</span>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -100,6 +129,7 @@ export default function Layout() {
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                 className="text-gray-500 hover:text-industrial-black focus:outline-none"
+                aria-label="Toggle mobile menu"
               >
                 {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
               </button>
@@ -108,34 +138,34 @@ export default function Layout() {
         </div>
 
         {/* Mobile Navigation */}
-        {isMobileMenuOpen && (
-          <div className="md:hidden bg-white border-t border-gray-100">
-            <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
-              <Link to="/" className="block px-3 py-2 text-base font-medium text-industrial-black hover:text-power-red" onClick={() => setIsMobileMenuOpen(false)}>Home</Link>
-              <Link to="/about" className="block px-3 py-2 text-base font-medium text-industrial-black hover:text-power-red" onClick={() => setIsMobileMenuOpen(false)}>About Us</Link>
-              <div className="px-3 py-2 text-base font-medium text-gray-400 uppercase text-xs tracking-wider">Services</div>
-              {services.map((service) => (
-                <Link
-                  key={service.id}
-                  to={`/services/${service.id}`}
-                  className="block px-6 py-2 text-sm font-medium text-gray-600 hover:text-power-red"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  {service.name}
-                </Link>
-              ))}
-              <Link to="/contact" className="block px-3 py-2 text-base font-medium text-industrial-black hover:text-power-red" onClick={() => setIsMobileMenuOpen(false)}>Contact</Link>
-              <div className="px-3 py-2">
-                <Button 
-                  onClick={() => { setIsAuditOpen(true); setIsMobileMenuOpen(false); }}
-                  className="w-full bg-power-red hover:bg-red-700 text-white font-bold rounded-sm"
-                >
-                  Project Audit
-                </Button>
-              </div>
+        <div 
+          className={`md:hidden absolute w-full bg-white border-b border-gray-100 shadow-xl overflow-hidden transition-all duration-300 ease-in-out ${isMobileMenuOpen ? 'max-h-[80vh] opacity-100 visible' : 'max-h-0 opacity-0 invisible'}`}
+        >
+          <div className="px-2 pt-2 pb-6 space-y-1 sm:px-3 overflow-y-auto max-h-[80vh]">
+            <Link to="/" className="block px-3 py-3 text-base font-medium text-industrial-black hover:text-power-red border-b border-gray-50" onClick={() => setIsMobileMenuOpen(false)}>Home</Link>
+            <Link to="/about" className="block px-3 py-3 text-base font-medium text-industrial-black hover:text-power-red border-b border-gray-50" onClick={() => setIsMobileMenuOpen(false)}>About Us</Link>
+            <div className="px-3 pt-4 pb-2 text-base font-bold text-power-red uppercase text-xs tracking-wider">Our Services</div>
+            {services.map((service) => (
+              <Link
+                key={service.id}
+                to={`/services/${service.id}`}
+                className="block pl-6 pr-3 py-2 text-sm font-medium text-gray-600 hover:text-power-red"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                {service.name}
+              </Link>
+            ))}
+            <Link to="/contact" className="block px-3 py-3 mt-2 text-base font-medium text-industrial-black hover:text-power-red border-t border-gray-50" onClick={() => setIsMobileMenuOpen(false)}>Contact</Link>
+            <div className="px-3 pt-4 pb-2">
+              <Button 
+                onClick={() => { setIsAuditOpen(true); setIsMobileMenuOpen(false); }}
+                className="w-full bg-power-red hover:bg-red-700 text-white font-bold rounded-sm h-12 text-base"
+              >
+                Project Audit
+              </Button>
             </div>
           </div>
-        )}
+        </div>
       </header>
 
       {/* Main Content */}
@@ -150,13 +180,7 @@ export default function Layout() {
             {/* Brand */}
             <div>
               <div className="flex items-center gap-2 mb-6">
-                <div className="w-10 h-10 bg-deep-purple rounded flex items-center justify-center text-white font-bold text-xl">
-                  K
-                </div>
-                <div className="flex flex-col">
-                  <span className="font-bold text-xl leading-none text-white tracking-tight">Kgwadikholo</span>
-                  <span className="text-[10px] uppercase tracking-widest text-gray-400 font-semibold">Trading Enterprise</span>
-                </div>
+                <img src="/logo.png" alt="Kgwadikholo Trading Enterprise Logo" className="h-16 w-auto object-contain bg-white rounded p-1" />
               </div>
               <p className="text-gray-400 text-sm mb-6 leading-relaxed">
                 Professional Engineering & Industrial Services. Formalized in 2020 for a new era of industrial excellence.
@@ -164,6 +188,7 @@ export default function Layout() {
               <div className="text-sm font-medium text-gray-300">
                 Est. 2020. Built on 22 Years of Expertise.
               </div>
+              <SocialMediaLinks />
             </div>
 
             {/* Quick Links */}

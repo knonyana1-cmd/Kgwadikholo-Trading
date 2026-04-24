@@ -186,7 +186,7 @@ export default function Home() {
               <Link key={service.id} to={`/services/${service.id}`} className="group block h-full">
                 <Card className="h-full border-gray-200 hover:border-lime-green transition-all duration-300 hover:shadow-xl hover:-translate-y-1 hover:scale-[1.02] bg-white hover:bg-gray-50 rounded-xl overflow-hidden">
                   <CardContent className="p-8 flex flex-col h-full">
-                    <div className="mb-6 p-4 bg-gray-50 rounded-lg inline-block w-fit group-hover:bg-lime-green/10 transition-colors">
+                    <div className="mb-6 p-4 bg-gray-50 rounded-lg inline-block w-fit group-hover:bg-lime-green/10 transition-colors transform group-hover:scale-110 group-hover:-translate-y-2 duration-300 ease-out">
                       {service.icon}
                     </div>
                     <h4 className="text-xl font-bold text-industrial-black mb-3 group-hover:text-deep-purple transition-colors">{service.title}</h4>
